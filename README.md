@@ -1,113 +1,87 @@
-# Fila Viva — Organizador de Chamados
+# Fila Viva
 
 ![Fila Viva — Organizador de Chamados](assets/previa.svg)
 
-Uma fila de suporte que responde à pergunta mais importante do plantão: **o que eu atendo primeiro?**
-
-O Fila Viva organiza chamados por prioridade e risco de SLA, registra cada etapa do atendimento e transforma a fila em relatório — tudo no navegador, sem cadastro e sem enviar os dados para um servidor.
+**Organizador de chamados e acompanhamento de SLA**
 
 ## Demonstração
 
 ▶ [Acessar o Fila Viva](https://isabellyyvitoria.github.io/chamados/)
 
-## 01 · O problema
+## Contexto
 
-Em equipes pequenas, o suporte costuma viver espalhado entre mensagens, e-mails, cadernos e planilhas. O chamado urgente fica atrás do mais recente, ninguém sabe quanto tempo falta para o prazo vencer e, quando o problema volta, o histórico do atendimento anterior já se perdeu.
+Em equipes de suporte técnico, organizar solicitações, definir prioridades e acompanhar prazos são atividades importantes para manter a qualidade do atendimento. Sem um controle centralizado, chamados urgentes podem passar despercebidos e históricos podem se perder.
 
-Ferramentas completas de service desk resolvem isso, mas exigem implantação, contas, permissões e treinamento. Para estudar a rotina de suporte — ou organizar uma operação pequena — falta uma etapa intermediária: simples de abrir, mas com as regras de verdade de uma fila profissional.
+## Objetivo
 
-## 02 · O que eu construí
+Desenvolver uma aplicação para organizar chamados de suporte, estruturar a fila de atendimento e acompanhar indicadores relacionados aos prazos de serviço.
 
-Uma aplicação web de organização de chamados com:
+## Solução desenvolvida
 
-- **Cadastro completo** — título, solicitante, setor, categoria, canal, responsável e descrição;
-- **Prioridade pela matriz impacto × urgência**, com possibilidade de ajuste manual;
-- **Fila ordenada automaticamente** — SLA vencido primeiro, depois maior prioridade e menor tempo restante;
-- **SLA de primeira resposta e de resolução** por prioridade, com prazos configuráveis;
-- **Relógio de resolução que pausa** enquanto o chamado aguarda o solicitante ou um terceiro;
-- **Status do fluxo real de suporte** — novo, em atendimento, aguardando solicitante, aguardando terceiro, resolvido, fechado e cancelado;
-- **Histórico completo** de cada chamado, com respostas, notas internas e diagnósticos;
-- **Indicadores** de abertos, vencidos, em risco, resolvidos hoje, cumprimento de SLA e tempo médio;
-- **Busca e filtros** por status, prioridade, categoria, responsável e risco;
-- **Relatório em Markdown, exportação em CSV, resumo copiável e backup completo em JSON** com importação;
-- **Exemplo fictício** para conhecer a ferramenta sem cadastrar dados reais;
-- Tema claro e escuro, interface responsiva e dados salvos localmente no navegador.
+O Fila Viva organiza solicitações com base em impacto, urgência e SLA, permitindo acompanhar o ciclo de atendimento desde a abertura até a resolução.
 
-## 03 · Como funciona, parte por parte
+## Funcionalidades
 
-1. **O chamado entra** com solicitante, categoria e descrição do sintoma.
-2. **Impacto e urgência definem a prioridade** — de Crítica a Baixa — pela matriz clássica de suporte.
-3. **A fila se reorganiza sozinha**: quem está vencido sobe, quem está em risco aparece em seguida.
-4. **O atendimento é registrado**: iniciar marca a primeira resposta; cada diagnóstico e resposta entra no histórico com data e hora.
-5. **Esperas pausam o prazo** de resolução, para o SLA medir o tempo de trabalho, não o tempo de espera de terceiros.
-6. **Ao resolver**, o chamado alimenta os indicadores de cumprimento de SLA e tempo médio.
-7. **O relatório sai pronto** para compartilhar com a equipe ou guardar como evidência do plantão.
+- Cadastro de chamados.
+- Classificação por impacto e urgência.
+- Definição de prioridades.
+- Organização automática da fila.
+- Controle de SLA de primeira resposta e resolução.
+- Pausa do prazo durante períodos de espera.
+- Histórico de respostas, diagnósticos e notas internas.
+- Acompanhamento de status.
+- Indicadores de atendimento.
+- Busca e filtros.
+- Exportação de relatórios em Markdown e CSV.
+- Backup e importação em JSON.
 
-### Prazos padrão de SLA
+## Decisões técnicas
 
-| Prioridade | Primeira resposta | Resolução |
-| --- | ---: | ---: |
-| 1 — Crítica | 30 min | 4 h |
-| 2 — Alta | 2 h | 8 h |
-| 3 — Média | 8 h | 24 h |
-| 4 — Baixa | 24 h | 72 h |
+A aplicação utiliza regras de negócio para organizar a fila, calcular prazos e acompanhar o histórico. O relógio de resolução considera os períodos em que o chamado aguarda uma resposta externa.
 
-Os prazos contam em horas corridas e podem ser ajustados na própria interface.
+## Tecnologias
 
-## 04 · Meu papel
-
-Idealizei o projeto a partir da rotina de suporte técnico: triagem por impacto e urgência, controle de prazo e registro do que foi feito. Defini as regras da fila, os status, o comportamento do SLA durante esperas e os indicadores que fazem sentido para quem está no plantão.
-
-O projeto complementa o restante do meu portfólio de infraestrutura: configurar a rede, diagnosticar a conectividade, monitorar serviços, analisar registros — e organizar as pessoas que pedem ajuda quando algo para.
-
-## 05 · Limites honestos
-
-- Os dados ficam **somente neste navegador**. Trocar de aparelho ou limpar os dados do navegador apaga a fila; por isso existe o backup em JSON.
-- É uma ferramenta **para uma pessoa ou estação de trabalho**: não há login, permissões nem sincronização entre atendentes.
-- O SLA usa **horas corridas**, sem calendário de horário comercial ou feriados.
-- Não registre senhas, chaves ou dados pessoais desnecessários no histórico dos chamados.
-
-Esses limites são intencionais nesta versão: ela prova a regra de negócio da fila sem fingir ser uma central multiusuário.
-
-## Tecnologias utilizadas
-
-| Tecnologia | Aplicação |
-| --- | --- |
-| HTML5 | Estrutura da interface |
-| CSS3 | Identidade visual vinho e dourado, temas e responsividade |
-| JavaScript | Fila, SLA, histórico, indicadores, relatórios e persistência local |
-| localStorage | Armazenamento dos chamados no navegador |
-| Git e GitHub | Controle de versão e organização do código |
-
-Sem frameworks e sem etapa de build: `index.html`, `style.css` e `script.js` separados, cada arquivo com sua responsabilidade.
-
-## Estrutura do projeto
-
-| Arquivo | Responsabilidade |
-| --- | --- |
-| `index.html` | Estrutura e conteúdo da interface |
-| `style.css` | Estilização, temas e adaptação ao celular |
-| `script.js` | Núcleo de chamados/SLA e comportamento da interface |
-| `tests/chamados.test.mjs` | Testes automatizados do núcleo |
-| `assets/previa.svg` | Faixa de apresentação do projeto |
-| `README.md` | Documentação e case do projeto |
+- HTML5
+- CSS3
+- JavaScript
+- LocalStorage
+- Git e GitHub
 
 ## Testes
 
-Os testes automatizados foram executados com sucesso: **16 verificações aprovadas**, cobrindo a matriz de prioridade, validação do cadastro, primeira resposta, pausa do SLA em espera, classificação de vencido/risco/dentro, ordenação da fila, resolver/fechar/reabrir, indicadores, formatação de duração, CSV, relatório Markdown e importação de backup válido e inválido.
+16 verificações automatizadas aprovadas, cobrindo a matriz de prioridade, validação do cadastro, primeira resposta, pausa do SLA em espera, classificação de vencido, risco e dentro do prazo, ordenação da fila, resolução, fechamento e reabertura, indicadores, formatação de duração, CSV, relatório Markdown e importação de backup válido e inválido.
 
 ```bash
 node tests/chamados.test.mjs
 ```
 
+## Limitações
+
+Os dados ficam armazenados no navegador. A aplicação não possui autenticação, permissões ou sincronização entre diferentes atendentes. Os prazos são calculados em horas corridas.
+
+## Resultado
+
+Uma ferramenta de organização de suporte técnico que demonstra a aplicação de conceitos de priorização, acompanhamento de SLA, registro de atendimentos e indicadores operacionais.
+
+## Repositório
+
+[https://github.com/isabellyyvitoria/chamados](https://github.com/isabellyyvitoria/chamados)
+
+## Estrutura
+
+```text
+chamados/
+├── index.html
+├── style.css
+├── script.js
+├── assets/
+│   └── previa.svg
+└── tests/
+    └── chamados.test.mjs
+```
+
 ## Desenvolvedora
 
-**Isabelly Santos**
-
-Técnica em Redes de Computadores e fundadora do TIABC Vagas, com interesse em infraestrutura, Segurança da Informação, Cloud Computing e Ciência de Dados.
+Isabelly Santos — técnica em Redes de Computadores e fundadora do TIABC Vagas.
 
 [LinkedIn](https://www.linkedin.com/in/isabellysvantos) · [GitHub](https://github.com/isabellyyvitoria)
-
----
-
-Projeto independente desenvolvido por Isabelly Santos.
