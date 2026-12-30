@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Fila Viva: organizador local de chamados de suporte com prioridade, SLA, histórico e relatórios.">
+  <title>Fila Viva — Organizador de Chamados</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca" aria-label="Fila Viva">
+      <span class="marca-icone" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span><strong>Fila Viva</strong><small>Organizador de chamados de suporte</small></span>
+    </div>
+    <div class="topo-acoes">
+      <span id="relogio" class="relogio" aria-live="off"></span>
+      <button id="botao-tema" class="botao-fantasma" type="button" aria-label="Alternar tema">Tema</button>
+      <button id="botao-novo" class="botao-primario" type="button">+ Novo chamado</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="titulo-pagina">
+      <div>
+        <p class="selo">SUPORTE ORGANIZADO, SEM PLANILHA PERDIDA</p>
+        <h1 id="titulo-pagina">Veja o que atender primeiro — e o que está prestes a vencer.</h1>
+        <p>A fila ordena os chamados por prioridade e risco de SLA. Cada atendimento guarda histórico, respostas e tempos, tudo salvo neste navegador.</p>
+      </div>
+      <div class="hero-nota">
+        <strong>Como a fila decide</strong>
+        <ol>
+          <li>SLA vencido vem primeiro.</li>
+          <li>Depois, maior prioridade.</li>
+          <li>Em empate, vence quem tem menos tempo restante.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="indicadores" aria-label="Indicadores da fila">
+      <article><span>Abertos</span><strong id="ind-abertos">0</strong><small>aguardando conclusão</small></article>
+      <article class="alerta"><span>SLA vencido</span><strong id="ind-vencidos">0</strong><small>precisam de ação agora</small></article>
+      <article class="atencao"><span>Em risco</span><strong id="ind-risco">0</strong><small>75% do prazo consumido</small></article>
+      <article><span>Resolvidos hoje</span><strong id="ind-hoje">0</strong><small>desde a meia-noite</small></article>
+      <article><span>Cumprimento de SLA</span><strong id="ind-sla">—</strong><small>dos chamados concluídos</small></article>
+      <article><span>Tempo médio</span><strong id="ind-media">—</strong><small>até a resolução</small></article>
+    </section>
+
+    <section class="cartao ferramentas" aria-labelledby="titulo-ferramentas">
+      <div class="cabecalho-secao">
+        <div><h2 id="titulo-ferramentas">Fila de atendimento</h2><p id="resumo-fila">Nenhum chamado cadastrado.</p></div>
+        <div class="acoes">
+          <button id="botao-exemplo" class="botao-secundario" type="button">Carregar exemplo</button>
+          <label class="botao-secundario arquivo">Importar backup<input id="importar" type="file" accept="application/json,.json"></label>
+        </div>
+      </div>
+      <div class="filtros">
+        <label>Buscar<input id="filtro-busca" type="search" placeholder="código, título, solicitante, setor..."></label>
+        <label>Status<select id="filtro-status"><option value="">Todos</option></select></label>
+        <label>Prioridade<select id="filtro-prioridade"><option value="">Todas</option></select></label>
+        <label>Categoria<select id="filtro-categoria"><option value="">Todas</option></select></label>
+        <label>Responsável<select id="filtro-responsavel"><option value="">Todos</option></select></label>
+        <label class="caixa"><input id="filtro-risco" type="checkbox"> Só vencidos ou em risco</label>
+        <label class="caixa"><input id="filtro-encerrados" type="checkbox"> Mostrar encerrados</label>
+      </div>
+    </section>
+
+    <div class="grade-principal">
+      <section class="cartao fila" aria-labelledby="titulo-fila">
+        <div class="cabecalho-secao"><h2 id="titulo-fila">Ordem sugerida</h2><span id="contador-fila" class="contador"></span></div>
+        <div id="lista-chamados" class="lista-chamados"></div>
+        <div id="fila-vazia" class="vazio">
+          <strong>Nenhum chamado por aqui.</strong>
+          <p>Crie o primeiro chamado ou carregue o exemplo fictício para conhecer a fila.</p>
+        </div>
+      </section>
+
+      <section class="cartao detalhe" aria-labelledby="titulo-detalhe">
+        <div id="detalhe-vazio" class="vazio grande">
+          <strong>Selecione um chamado</strong>
+          <p>Os dados, prazos, ações e o histórico completo aparecem aqui.</p>
+        </div>
+        <div id="detalhe-conteudo" class="oculto">
+          <div class="detalhe-topo">
+            <div><span id="detalhe-codigo" class="codigo"></span><h2 id="detalhe-titulo"></h2><p id="detalhe-meta"></p></div>
+            <div class="acoes">
+              <button id="botao-editar" class="botao-secundario" type="button">Editar</button>
+              <button id="botao-excluir" class="botao-perigo" type="button">Excluir</button>
+            </div>
+          </div>
+          <div id="detalhe-etiquetas" class="etiquetas"></div>
+          <p id="detalhe-descricao" class="descricao"></p>
+
+          <div class="prazos">
+            <article><span>Primeira resposta</span><strong id="prazo-resposta"></strong><small id="prazo-resposta-info"></small><div class="barra"><i id="barra-resposta"></i></div></article>
+            <article><span>Resolução</span><strong id="prazo-resolucao"></strong><small id="prazo-resolucao-info"></small><div class="barra"><i id="barra-resolucao"></i></div></article>
+          </div>
+
+          <div class="acoes-fluxo" aria-label="Ações do chamado">
+            <button data-acao="iniciar" class="botao-primario" type="button">Iniciar atendimento</button>
+            <button data-acao="aguardar-solicitante" class="botao-secundario" type="button">Aguardar solicitante</button>
+            <button data-acao="aguardar-terceiro" class="botao-secundario" type="button">Aguardar terceiro</button>
+            <button data-acao="resolver" class="botao-sucesso" type="button">Resolver</button>
+            <button data-acao="fechar" class="botao-secundario" type="button">Fechar</button>
+            <button data-acao="reabrir" class="botao-secundario" type="button">Reabrir</button>
+          </div>
+
+          <form id="form-comentario" class="comentario">
+            <label>Registrar no histórico
+              <textarea id="comentario-texto" rows="3" placeholder="Ex.: testei o cabo, troquei a porta do switch e o acesso voltou." required></textarea>
+            </label>
+            <div class="comentario-acoes">
+              <label>Tipo<select id="comentario-tipo"><option value="resposta">Resposta ao solicitante</option><option value="nota">Nota interna</option><option value="diagnostico">Diagnóstico / procedimento</option></select></label>
+              <button class="botao-primario" type="submit">Adicionar ao histórico</button>
+            </div>
+          </form>
+
+          <h3>Histórico completo</h3>
+          <ol id="historico" class="historico"></ol>
+        </div>
+      </section>
+    </div>
+
+    <section class="cartao relatorio" aria-labelledby="titulo-relatorio">
+      <div class="cabecalho-secao">
+        <div><h2 id="titulo-relatorio">Relatório e backup</h2><p>Exporte a visão atual da fila ou guarde uma cópia completa dos dados.</p></div>
+      </div>
+      <div class="acoes">
+        <button id="exportar-md" class="botao-primario" type="button">Relatório (.md)</button>
+        <button id="exportar-csv" class="botao-secundario" type="button">Chamados (.csv)</button>
+        <button id="copiar-resumo" class="botao-secundario" type="button">Copiar resumo</button>
+        <button id="exportar-backup" class="botao-secundario" type="button">Backup completo (.json)</button>
+        <button id="limpar-dados" class="botao-perigo" type="button">Apagar todos os dados</button>
+      </div>
+      <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
+      <details class="sla-config">
+        <summary>Configurar prazos de SLA por prioridade</summary>
+        <p>Os prazos contam em horas corridas. O tempo em “aguardando solicitante” ou “aguardando terceiro” pausa o relógio de resolução.</p>
+        <div id="grade-sla" class="grade-sla"></div>
+        <button id="salvar-sla" class="botao-primario" type="button">Salvar prazos</button>
+      </details>
+    </section>
+
+    <section class="cartao limites" aria-labelledby="titulo-limites">
+      <h2 id="titulo-limites">Uso responsável</h2>
+      <div class="grade-limites">
+        <p><strong>Dados locais.</strong> Os chamados ficam no navegador deste aparelho. Faça backup antes de trocar de computador ou limpar os dados do navegador.</p>
+        <p><strong>Sem sincronização.</strong> Esta versão atende uma pessoa ou uma estação de trabalho; ela não substitui uma central multiusuário com login e permissões.</p>
+        <p><strong>SLA transparente.</strong> A ferramenta mostra o cálculo e pausa a resolução durante esperas registradas, mas cada equipe deve confirmar suas próprias regras.</p>
+        <p><strong>Evite segredos.</strong> Não registre senhas, chaves ou dados pessoais desnecessários no histórico dos chamados.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dialogo-chamado" aria-labelledby="titulo-dialogo">
+    <form id="form-chamado" method="dialog">
+      <div class="cabecalho-secao"><h2 id="titulo-dialogo">Novo chamado</h2><button id="fechar-dialogo" class="botao-fantasma" type="button" aria-label="Fechar">×</button></div>
+      <input id="campo-id" type="hidden">
+      <label>Título *<input id="campo-titulo" required maxlength="120" placeholder="Ex.: Impressora do financeiro não imprime"></label>
+      <div class="grade-form">
+        <label>Solicitante *<input id="campo-solicitante" required maxlength="80" placeholder="Nome de quem pediu"></label>
+        <label>Setor / local<input id="campo-setor" maxlength="80" placeholder="Ex.: Financeiro — 2º andar"></label>
+        <label>Categoria<select id="campo-categoria"></select></label>
+        <label>Canal<select id="campo-canal"><option>Presencial</option><option>Telefone</option><option>E-mail</option><option>Mensagem</option><option>Formulário</option><option>Outro</option></select></label>
+        <label>Responsável<input id="campo-responsavel" maxlength="80" placeholder="Quem vai atender"></label>
+        <label>Status<select id="campo-status"></select></label>
+        <label>Impacto<select id="campo-impacto"><option value="1">1 — Uma pessoa</option><option value="2" selected>2 — Um setor</option><option value="3">3 — Empresa / serviço crítico</option></select></label>
+        <label>Urgência<select id="campo-urgencia"><option value="1">1 — Pode esperar</option><option value="2" selected>2 — Atrapalha o trabalho</option><option value="3">3 — Trabalho parado</option></select></label>
+        <label>Prioridade<select id="campo-prioridade"></select></label>
+        <label class="caixa"><input id="campo-prioridade-auto" type="checkbox" checked> Sugerir pela matriz impacto × urgência</label>
+      </div>
+      <label>Descrição<textarea id="campo-descricao" rows="4" maxlength="2000" placeholder="Sintoma, quando começou, quem é afetado e o que já foi testado."></textarea></label>
+      <p id="erro-form" class="erro" role="alert"></p>
+      <div class="acoes direita"><button id="cancelar-dialogo" class="botao-secundario" type="button">Cancelar</button><button class="botao-primario" type="submit">Salvar chamado</button></div>
+    </form>
+  </dialog>
+
+  <footer>
+    <p><strong>Isabelly Santos</strong> · Técnica em Redes de Computadores e fundadora do TIABC Vagas</p>
+    <nav aria-label="Perfis da desenvolvedora">
+      <a href="https://www.linkedin.com/in/isabellysvantos" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/isabellyyvitoria" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
